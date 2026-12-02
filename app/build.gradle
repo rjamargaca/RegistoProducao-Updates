@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'pt.registoproducao.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'pt.registoproducao.app'
+        minSdk 26
+        targetSdk 35
+        // Tem de ser maior do que a v4.8 (versionCode 13) para instalar por cima
+        versionCode 14
+        versionName '5.0'
+    }
+
+    signingConfigs {
+        release {
+            // Chave permanente da app (guardada como segredo no GitHub).
+            // Todas as versões futuras têm de ser assinadas com esta chave.
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks != null) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('KEYSTORE_FILE') != null ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
